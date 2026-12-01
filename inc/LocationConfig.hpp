@@ -1,6 +1,7 @@
 #ifndef LOCATIONCONFIG_HPP
 # define LOCATIONCONFIG_HPP
 
+# include <iostream>
 # include <map>
 # include <vector>
 # include <set>

@@ -1,0 +1,165 @@
+#include "LocationConfig.hpp"
+
+LocationConfig::LocationConfig( void ) :
+_location( "" ),
+_root( "" ),
+_index( ),
+_allowedMethods( ),
+_autoindex( false ),
+_returnCode( 0 ),
+_returnPage( "" ),
+_uploadStore( "" ),
+_cgi( )
+{
+}
+
+LocationConfig::LocationConfig( const LocationConfig& other ) :
+_location( other._location ),
+_root( other._root ),
+_index( other._index ),
+_allowedMethods( other._allowedMethods ),
+_autoindex( other._autoindex ),
+_returnCode( other._returnCode ),
+_returnPage( other._returnPage ),
+_uploadStore( other._uploadStore ),
+_cgi( other._cgi )
+{
+}
+
+LocationConfig& LocationConfig::operator=( const LocationConfig& other )
+{
+	if (this != &other)
+	{
+		this->_location = other._location;
+		this->_root = other._root;
+		this->_index = other._index;
+		this->_allowedMethods = other._allowedMethods;
+		this->_autoindex = other._autoindex;
+		this->_returnCode = other._returnCode;
+		this->_returnPage = other._returnPage;
+		this->_uploadStore = other._uploadStore;
+		this->_cgi = other._cgi;
+	}
+	return (*this);
+}
+
+LocationConfig::~LocationConfig( void )
+{
+}
+
+void	LocationConfig::setLocation( const std::string& location )
+{
+	this->_location = location;
+}
+
+void	LocationConfig::setRoot( const std::string& root )
+{
+	this->_root = root;
+}
+
+void	LocationConfig::addIndex( const std::string& index )
+{
+	// vector. in study
+}
+
+void	LocationConfig::addAllowedMethods( const std::string& allowedMethods )
+{
+	// set. in study
+}
+
+void	LocationConfig::setAutoindex( bool on )
+{
+	this->_autoindex = on;
+}
+
+void	LocationConfig::setReturnCode( int returnCode )
+{
+	this->_returnCode = returnCode;
+}
+
+void	LocationConfig::setReturnPage( const std::string& returnPage )
+{
+	this->_returnPage = returnPage;
+}
+
+void	LocationConfig::setUploadStore( const std::string& path )
+{
+	this->_uploadStore = path;
+}
+
+void	LocationConfig::setCgi( const std::string& extension, const std::string& path )
+{
+	// map. in study
+}
+
+const std::string& LocationConfig::getLocation( void ) const
+{
+	return (this->_location);
+}
+
+const std::string& LocationConfig::getRoot( void ) const
+{
+	return (this->_root);
+}
+
+const std::vector<std::string>& LocationConfig::getIndex( void ) const
+{
+	return (this->_index);
+}
+
+const std::set<std::string>& LocationConfig::getAllowedMethods( void ) const
+{
+	return (this->_allowedMethods);
+}
+
+bool LocationConfig::getAutoindex( void ) const
+{
+	return (this->_autoindex);
+}
+
+int LocationConfig::getReturnCode( void ) const
+{
+	return (this->_returnCode);
+}
+
+const std::string& LocationConfig::getReturnPage( void ) const
+{
+	return (this->_returnPage);
+}
+
+const std::string& LocationConfig::getUploadStore( void ) const
+{
+	return (this->_uploadStore);
+}
+
+const std::map<std::string, std::string>& LocationConfig::getCgi( void ) const
+{
+	return (this->_cgi);
+}
+
+bool LocationConfig::isMethodAllowed( const std::string& method ) const
+{
+	// set. in study
+}
+
+bool LocationConfig::hasReturnCode( void ) const
+{
+	//what are the possile returncodes?
+}
+
+bool LocationConfig::hasUploadStore( void ) const
+{
+	if (this->_uploadStore.empty())
+		return (false);
+	return (true);
+}
+
+bool LocationConfig::isCgi( const std::string& extension ) const
+{
+	// map. in study
+}
+
+std::string LocationConfig::getCgiPath( const std::string& extension ) const
+{
+	// map. in study
+}
