@@ -32,4 +32,6 @@ fclean: clean
 
 re: fclean all
 
+-include $(INCS)
+
 .PHONY: all clean fclean re

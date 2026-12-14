@@ -9,7 +9,9 @@ _autoindex( false ),
 _returnCode( 0 ),
 _returnPage( "" ),
 _uploadStore( "" ),
-_cgi( )
+_cgi( ),
+_clientMaxBodySize( 0 ),
+_hasClientMaxBodySize( false )
 {
 }
 
@@ -22,7 +24,9 @@ _autoindex( other._autoindex ),
 _returnCode( other._returnCode ),
 _returnPage( other._returnPage ),
 _uploadStore( other._uploadStore ),
-_cgi( other._cgi )
+_cgi( other._cgi ),
+_clientMaxBodySize( other._clientMaxBodySize ),
+_hasClientMaxBodySize( other._hasClientMaxBodySize )
 {
 }
 
@@ -39,6 +43,8 @@ LocationConfig& LocationConfig::operator=( const LocationConfig& other )
 		this->_returnPage = other._returnPage;
 		this->_uploadStore = other._uploadStore;
 		this->_cgi = other._cgi;
+		this->_clientMaxBodySize = other._clientMaxBodySize;
+		this->_hasClientMaxBodySize = other._hasClientMaxBodySize;
 	}
 	return (*this);
 }
@@ -92,6 +98,11 @@ void	LocationConfig::setCgi( const std::string& extension, const std::string& pa
 	// map. in study
 }
 
+void	LocationConfig::setClientMaxBodySize( std::size_t bytes )
+{
+	this->_clientMaxBodySize = bytes;
+}
+
 const std::string& LocationConfig::getLocation( void ) const
 {
 	return (this->_location);
@@ -137,6 +148,11 @@ const std::map<std::string, std::string>& LocationConfig::getCgi( void ) const
 	return (this->_cgi);
 }
 
+std::size_t LocationConfig::getClientMaxBodySize ( void ) const
+{
+	return (this->_clientMaxBodySize);
+}
+
 bool LocationConfig::isMethodAllowed( const std::string& method ) const
 {
 	// set. in study
@@ -162,4 +178,11 @@ bool LocationConfig::isCgi( const std::string& extension ) const
 std::string LocationConfig::getCgiPath( const std::string& extension ) const
 {
 	// map. in study
+}
+
+bool LocationConfig::hasClientMaxBodySize ( void ) const
+{
+	if (this->_hasClientMaxBodySize == true)
+		return (true);
+	return (false);
 }
