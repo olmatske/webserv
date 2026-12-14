@@ -34,7 +34,7 @@ class HttpRequest
 	ParseState							_parseState; // gets the READING_REQUEST_LINE at start
 	int									_errorCode;
 	std::string							_incomingBuffer;
-
+	
 	std::string							_method;
 	std::string							_rawPath;
 	std::string							_path;
@@ -43,10 +43,11 @@ class HttpRequest
 	std::map<std::string, std::string>	_httpHeaders;
 	std::string							_body;
 	std::vector<UploadedFile>			_uploadedFiles;
-
+	
 	bool								_isChunked;
 	std::size_t							_contentLength;
 	std::size_t							_currentChunkSize;
+	bool								_keepAlive;
 
 	public:
 
@@ -73,6 +74,7 @@ class HttpRequest
 	bool										hasHeader( const std::string& key ) const;	// -> olmatske
 	const std::string&							getBody( void ) const;						// -> olmatske
 	const std::vector<UploadedFile>&			getUploadedFiles( void ) const;				// -> olmatske
+	bool										isKeepAlive( void ) const;					// -> olmatske, ombilica
 };
 
 #endif
