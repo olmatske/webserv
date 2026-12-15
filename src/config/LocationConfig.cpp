@@ -100,6 +100,7 @@ void	LocationConfig::setCgi( const std::string& extension, const std::string& pa
 
 void	LocationConfig::setClientMaxBodySize( std::size_t bytes )
 {
+	this->_hasClientMaxBodySize = true;
 	this->_clientMaxBodySize = bytes;
 }
 
