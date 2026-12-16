@@ -1,5 +1,7 @@
 #include "LocationConfig.hpp"
 
+//--------------------------------------OCF----------------------------------------------------------//
+
 LocationConfig::LocationConfig( void ) :
 _location( "" ),
 _root( "" ),
@@ -53,6 +55,8 @@ LocationConfig::~LocationConfig( void )
 {
 }
 
+//--------------------------------------setters------------------------------------------------------//
+
 void	LocationConfig::setLocation( const std::string& location )
 {
 	this->_location = location;
@@ -103,6 +107,8 @@ void	LocationConfig::setClientMaxBodySize( std::size_t bytes )
 	this->_hasClientMaxBodySize = true;
 	this->_clientMaxBodySize = bytes;
 }
+
+//--------------------------------------getters------------------------------------------------------//
 
 const std::string& LocationConfig::getLocation( void ) const
 {
