@@ -65,12 +65,12 @@ void	LocationConfig::setRoot( const std::string& root )
 
 void	LocationConfig::addIndex( const std::string& index )
 {
-	// vector. in study
+	this->_index.push_back( index );
 }
 
 void	LocationConfig::addAllowedMethods( const std::string& allowedMethods )
 {
-	// set. in study
+	this->_allowedMethods.insert( allowedMethods );
 }
 
 void	LocationConfig::setAutoindex( bool on )
@@ -95,7 +95,7 @@ void	LocationConfig::setUploadStore( const std::string& path )
 
 void	LocationConfig::setCgi( const std::string& extension, const std::string& path )
 {
-	// map. in study
+	this->_cgi[extension] = path;
 }
 
 void	LocationConfig::setClientMaxBodySize( std::size_t bytes )
@@ -156,12 +156,18 @@ std::size_t LocationConfig::getClientMaxBodySize ( void ) const
 
 bool LocationConfig::isMethodAllowed( const std::string& method ) const
 {
-	// set. in study
+	if (_allowedMethods.empty())
+		return (true);
+	else if (_allowedMethods.count(method) == 1)
+		return (true);
+	return (false);
 }
 
 bool LocationConfig::hasReturnCode( void ) const
 {
-	//what are the possile returncodes?
+	if (this->_returnCode >= 100 && this->_returnCode <= 599)
+		return (true);
+	return (false);
 }
 
 bool LocationConfig::hasUploadStore( void ) const
@@ -173,12 +179,19 @@ bool LocationConfig::hasUploadStore( void ) const
 
 bool LocationConfig::isCgi( const std::string& extension ) const
 {
-	// map. in study
+	if (this->_cgi.count(extension) == 1)
+		return (true);
+	return (false);
 }
 
 std::string LocationConfig::getCgiPath( const std::string& extension ) const
 {
-	// map. in study
+	std::map<std::string, std::string>::const_iterator	i;
+
+	i = this->_cgi.find(extension);
+	if (i != this->_cgi.end())
+		return (i->second);
+	return ("");
 }
 
 bool LocationConfig::hasClientMaxBodySize ( void ) const
