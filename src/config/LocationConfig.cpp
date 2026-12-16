@@ -156,9 +156,9 @@ std::size_t LocationConfig::getClientMaxBodySize ( void ) const
 
 bool LocationConfig::isMethodAllowed( const std::string& method ) const
 {
-	if (_allowedMethods.empty())
+	if (this->_allowedMethods.empty())
 		return (true);
-	else if (_allowedMethods.count(method) == 1)
+	else if (this->_allowedMethods.count(method) == 1)
 		return (true);
 	return (false);
 }
