@@ -1,75 +1,92 @@
-# WEBSERV - ARCHITECTURE AND WORK DISTRIBUTION PROPOSAL
+# webserv – Team Work Split
 
-## Architecture overview
+*Dec 11, 2026 · Klopper*
 
-All the communication through .hpp contracts!
+## Overview
 
-### 1. anshuval Parsing and Utilities
-- **Config Parser:**
-  - Parses Nginx-style configuration files (server { ... }, location { ... }).
-  - Validates ports, hosts, server_name, client_max_body_size, error_pages, root, index, autoindex, allowed_methods, redirect, upload_store, and cgi extensions.
-- **HTTP Request Parser:**
-  - Incremental feed(rawChunk, maxBodySize) parser supporting partial TCP reads.
-  - Parses request line (GET, POST, DELETE, URI, query string, HTTP/1.1), case-insensitive headers, Content-Length bodies, Transfer-Encoding: chunked, and multipart/form-data file uploads.
-  - Sets HTTP error codes (400, 413, 414, 501) on malformed requests.
-- **MimeTypes & ErrorPages:**
-  - Extension-to-MIME-type mapping (.html, .css, .js, .png, .jpg, etc.).
-  - Custom error page loader with clean default HTML fallback.
-### 2. ombilica Network & Event Loop
- **Sockets & Multiplexing:**
-  - Creates non-blocking TCP listening sockets (socket, setsockopt, bind, listen, fcntl(O_NONBLOCK)).
-  - Runs the single non-blocking poll() / epoll() event loop.
-- **Client Lifecycle:**
-  - Manages incoming connections (accept), non-blocking recv() into HttpRequest::feed(), and partial non-blocking send() (POLLOUT).
-  - Handles Keep-Alive resets, idle timeouts, and clean FD disconnection (Siege-safe).
-### 3. olmatske Routing, Response & CGI
-- **Routing & Response Builder:**
-  - Matches request URI against ServerConfig / LocationConfig (longest prefix).
-  - Enforces allowed methods (405), redirects (301/302), static file serving, autoindex directory HTML generation, POST upload saving, and DELETE handling.
-  - Builds valid HTTP/1.1 response strings using MimeTypes and ErrorPages.
-- **CGI Execution:**
-  - Executes .py / .php scripts via fork(), pipe(), and execve() with proper CGI environment variables.
-  - Feeds POST body via stdin, reads output non-blocking from stdout, parses CGI headers, and enforces script timeouts (no zombie processes or hangs).
+The project splits into three roles of roughly one third each: **Network Core**, **Parser**, and **Request Handler**. The Network Core only moves bytes and knows nothing about HTTP; all HTTP logic lives with the Parser and the Handler.
 
-##  Shared .hpp contracts
-- Config.hpp, ServerConfig.hpp, LocationConfig.hpp
-- HttpRequest.hpp
+| Role | Scope in one line | Estimated share |
+| :--- | :--- | :--- |
+| **Network Core** | Sockets, the single poll loop, connection state, buffers, timeouts, CGI pipe I/O | ~30–35 % |
+| **Parser** | HTTP request parsing, config file parsing, limits, keep-alive flag | ~29–34 % |
+| **Request Handler** | Server/location routing, GET/POST/DELETE, uploads, autoindex, error pages, CGI process + output, response building | ~30–36 % |
 
-##  Example .conf File (Plain-English Guide)
+*Shares are rough estimates based on the typical structure of webserv, not measured. Integration and testing (about 15–20 % of total time) is shared work and is not included in these numbers.*
 
-nginx
-server {
-    listen 127.0.0.1:8080;           # IP and Port to listen on (like localhost:8080)
-    server_name mysite.com;          # Optional domain name for this server
-    client_max_body_size 1000000;    # Max upload size in bytes (1 MB) -> reject larger with 413!
+---
 
-    error_page 404 ./www/404.html;   # Custom HTML file to show when a page is not found
+## Task Breakdown
 
-    # Rule for the home folder "/"
-    location / {
-        root ./www;                  # Folder on disk where files live (./www/index.html)
-        index index.html;            # Default file if user visits "http://localhost:8080/"
-        allowed_methods GET;         # Only allow GET here (reject POST/DELETE with 405!)
-        autoindex off;               # If no index.html exists, don't list folder contents
-    }
+| Area | Task | Owner | Notes |
+| :--- | :--- | :--- | :--- |
+| Setup | `socket`, `setsockopt(SO_REUSEADDR)`, `bind`, `listen` | Network Core | One listening socket per `host:port` from the config |
+| Setup | Non-blocking fds via `fcntl(O_NONBLOCK)` | Network Core | Applies to sockets and CGI pipes |
+| Event loop | Single `poll()` (or equivalent) for all I/O | Network Core | Subject: no read/write without poll readiness |
+| Event loop | `accept` new clients, register in `pollfd` array | Network Core | Store which listening socket the client came through |
+| Event loop | Switch `POLLIN` / `POLLOUT`, handle `POLLHUP` / `POLLERR` | Network Core | |
+| Connection | Per-client state machine (`reading → processing → CGI → writing → close / keep-alive`) | Network Core | Core of the network part |
+| Connection | Read/write buffers, partial reads and partial writes | Network Core | No assumption that one `recv` = one request |
+| Connection | Client and CGI timeouts, closing connections, no fd leaks | Network Core | Triggers 408/504; Handler builds the response |
+| Connection | Ignore `SIGPIPE` | Network Core | Otherwise a dropped client kills the server |
+| CGI | CGI pipe fds in the poll loop: write body, read output, detect EOF | Network Core | Same mechanics as client sockets |
+| CGI | Kill + `waitpid` on timeout or client disconnect | Network Core | No zombie processes |
+| HTTP | Request line + headers parsing | Parser | |
+| HTTP | Request completeness check (`\r\n\r\n`, `Content-Length`, `chunked`) | Parser | Returns: complete / need more / error |
+| HTTP | Chunked transfer decoding | Parser | |
+| HTTP | Body and header size limits (`413` / `431`) | Parser | Body limit depends on the matched location |
+| HTTP | Keep-alive flag from `Connection` header + HTTP version | Parser | Handler may override (e.g. close on error) |
+| Config | Config file tokenizer, parser, validation | Parser | Produces server → location data structure |
+| Routing | Server selection by port + `Host` header | Handler | Default = first server for that port |
+| Routing | Location matching (longest prefix wins) | Handler | Write as a testable function, e.g. `findLocation(server, uri)` |
+| Methods | Allowed methods check (`405`) | Handler | |
+| Methods | `GET`: static files, `index`, `autoindex` | Handler | |
+| Methods | `POST`: file uploads | Handler | |
+| Methods | `DELETE` | Handler | |
+| Responses | Redirects (`return`) | Handler | |
+| Responses | Error pages (default + custom from config) | Handler | Single place for all error responses |
+| Responses | Serialize response to bytes (status line, headers, body) | Handler | Network Core only sends the finished buffer |
+| CGI | Detect CGI by extension, build env vars (`REQUEST_METHOD`, `CONTENT_LENGTH`, `PATH_INFO`, …) | Handler | |
+| CGI | `pipe`, `fork`, `dup2`, `execve`, working directory | Handler | Hands both pipe fds to the Network Core |
+| CGI | Turn CGI output headers into an HTTP response | Handler | |
 
-    # Rule for file uploads "/uploads"
-    location /uploads {
-        root ./www/uploads;
-        allowed_methods GET POST DELETE; # Allow viewing, uploading, and deleting files
-        autoindex on;                    # Show clickable list of files in the folder
-        upload_store ./www/uploads;      # Where to save uploaded files from POST
-    }
+---
 
-    # Rule for redirecting an old URL
-    location /old-page {
-        return 301 /new-page;        # Automatically send browser to /new-page
-    }
+## Interfaces
 
-    # Rule for running dynamic scripts (CGI)
-    location /cgi-bin {
-        root ./www/cgi-bin;
-        allowed_methods GET POST;
-        cgi .py /usr/bin/python3;    # If URL ends with ".py", run it with python3!
-    }
-}
+These interfaces should be agreed as header files in week 1, before anyone writes implementation code.
+
+| From → To | What is passed | Purpose |
+| :--- | :--- | :--- |
+| **Network Core → Parser** | Raw bytes received so far | Parser answers: complete / need more / error |
+| **Parser → Handler** | Parsed request object | Method, URI, headers, body, keep-alive flag |
+| **Handler → Parser** | Matched location's body limit | Parser enforces `client_max_body_size` per location |
+| **Network Core → Handler** | Listening socket the client came through | Server selection together with `Host` header |
+| **Handler → Network Core** | Finished response as a byte buffer + keep-alive decision | Network Core sends it and keeps or closes the connection |
+| **Handler → Network Core** | CGI pipe fds + request body | Network Core runs the CGI I/O inside the poll loop |
+| **Network Core → Handler** | Complete CGI output, or a timeout / error signal | Handler builds the response (or `502`/`504`) |
+
+---
+
+## CGI Flow
+
+CGI is split by kind of work: the Handler owns process and HTTP logic, the Network Core owns all I/O on the pipes.
+
+1. **Handler:** detects a CGI request by extension, builds the environment variables.
+2. **Handler:** creates the pipes, `fork`, `dup2`, `execve`; hands both pipe fds and the request body to the Network Core.
+3. **Network Core:** adds the pipe fds to the poll loop, writes the body non-blocking, reads the output in chunks.
+4. **Network Core:** on EOF passes the complete output to the Handler; on timeout or client disconnect kills the process, closes the pipes and calls `waitpid`.
+5. **Handler:** turns the CGI output headers into an HTTP response (or a `502`/`504` error page) and returns the byte buffer.
+6. **Network Core:** sends the response to the client.
+
+---
+
+## Shared Work and Open Questions
+
+Integration and testing belong to no single role and typically take 15–20 % of total time.
+
+- [ ] Agree on interface header files in week 1
+- [ ] Decide who writes the stress-test and edge-case scripts (`siege`, `nc`, `curl`, comparison with `nginx`)
+- [ ] Confirm the subject version rules (single `poll`, no `errno` check after `read`/`write`)
+- [ ] Decide how the body limit lookup works between Parser and Handler
+- [ ] Plan a joint integration and evaluation-prep phase at the end
