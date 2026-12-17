@@ -23,16 +23,16 @@ Config::~Config( void )
 {
 }
 
-//--------------------------------------setters------------------------------------------------------//
-
-void Config::parse( const std::string& filePath )
-{
-
-}
-
 //--------------------------------------getters------------------------------------------------------//
 
 const std::vector<ServerConfig>& Config::getServers( void ) const
 {
+	return (this->_servers);
+}
 
+//--------------------------------------parsing------------------------------------------------------//
+
+void Config::parse( const std::string& filePath )
+{
+	
 }

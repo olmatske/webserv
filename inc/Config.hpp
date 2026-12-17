@@ -18,10 +18,10 @@ class Config
 	Config& operator=( const Config& other );
 	~Config( void );
 
-	void	parse( const std::string& filePath );
-
 	//getters
-	const std::vector<ServerConfig>&	getServers( void ) const;																			// -> ombilica
+	const std::vector<ServerConfig>&	getServers( void ) const;	// -> ombilica, olmatske
+	
+	void	parse( const std::string& filePath );
 };
 
 #endif
