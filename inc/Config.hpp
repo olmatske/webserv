@@ -22,7 +22,6 @@ class Config
 
 	//getters
 	const std::vector<ServerConfig>&	getServers( void ) const;																			// -> ombilica
-	const ServerConfig*					matchServer( const std::string& listenHost, int listenPort, const std::string& serverName ) const;	// -> olmatske
 };
 
 #endif

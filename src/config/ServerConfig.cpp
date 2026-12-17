@@ -104,11 +104,6 @@ const std::vector<LocationConfig>& ServerConfig::getLocations( void ) const
 	return(this->_locations);
 }
 
-const LocationConfig* ServerConfig::matchLocation( const std::string& path ) const
-{
-	
-}
-
 std::string ServerConfig::getErrorPage( int statusCode ) const
 {
 	std::map<int, std::string>::const_iterator	i;

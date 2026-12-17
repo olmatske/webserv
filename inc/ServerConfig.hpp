@@ -41,7 +41,6 @@ class ServerConfig // everything from the .conf file in default.conf
 	const std::map<int, std::string>&	getErrorPages( void ) const;					// -> olmatske
 	const std::vector<LocationConfig>&	getLocations( void ) const;						// -> olmatske
 
-	const LocationConfig*	matchLocation( const std::string& path ) const;				// -> olmatske
 	std::string				getErrorPage( int statusCode ) const;						// -> olmatske
 };
 
