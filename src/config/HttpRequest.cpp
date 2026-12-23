@@ -75,16 +75,17 @@ HttpRequest::~HttpRequest( void )
 
 //--------------------------------------setters------------------------------------------------------//
 
-HttpRequest::ParseState HttpRequest::appendData( const std::string& data )
-{
-	// append the new bytes to the _incomingBuffer
-	//check for the new lines
-	// smth inbetween
-	// set to complete once whole request is present
-}
+// HttpRequest::ParseState HttpRequest::appendData( const std::string& data )
+// {
+// 	// append the new bytes to the _incomingBuffer
+// 	//check for the new lines
+// 	// smth inbetween
+// 	// set to complete once whole request is present
+// }
 
 void HttpRequest::setMaxBodySize( std::size_t maxBodySize )
 {
+	this->_hasMaxBodySize = true;
 	this->_maxBodySize = maxBodySize;
 }
 
