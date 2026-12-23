@@ -35,7 +35,7 @@ const std::vector<ServerConfig>& Config::getServers( void ) const
 
 //--------------------------------------helpers------------------------------------------------------//
 
-static std::vector<std::string> tokenizeConfigFile( std::string& fileWithoutComments )
+static std::vector<std::string> tokenizeConfigFile( const std::string& fileWithoutComments )
 {
 	std::vector<std::string>	tokens;
 	std::string					currentWord;
@@ -61,6 +61,12 @@ static std::vector<std::string> tokenizeConfigFile( std::string& fileWithoutComm
 		else
 			currentWord += c;
 	}
+	if (!currentWord.empty())
+	{
+		tokens.push_back(currentWord);
+		currentWord.clear();
+	}
+
 	return (tokens);
 }
 
@@ -94,8 +100,9 @@ void Config::parse( const std::string& filePath )
 	std::string	fileWithoutComments = readFile( filePath );
 	std::vector<std::string> tokens = tokenizeConfigFile( fileWithoutComments );
 
-	for (std::size_t i = 0; i < tokens.size(); i++)
-	{
-		std::cout << i << " token: " << tokens[i] << std::endl; 
-	}
+	// for (std::size_t i = 0; i < tokens.size(); i++)
+	// {
+	// 	std::cout << i << " token: " << tokens[i] << std::endl; 
+	// }
+
 }
